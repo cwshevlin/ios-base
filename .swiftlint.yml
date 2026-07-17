@@ -1,0 +1,46 @@
+excluded:
+  - .build
+  - DerivedData
+  - "*.generated.swift"
+
+opt_in_rules:
+  - empty_count
+  - empty_string
+  - closure_spacing
+  - contains_over_first_not_nil
+  - fatal_error_message
+  - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+
+line_length:
+  warning: 120
+  error: 160
+  ignores_comments: true
+  ignores_urls: true
+
+identifier_name:
+  min_length:
+    warning: 2
+  excluded:
+    - id
+    - to
+    - vm
+
+type_name:
+  max_length:
+    warning: 45
+    error: 60
+  excluded:
+    - iOSBaseApp # @main struct is named after the product (Apple convention)
+
+function_body_length:
+  warning: 60
+  error: 100
+
+file_length:
+  warning: 400
+  error: 600
