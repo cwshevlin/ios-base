@@ -1,7 +1,7 @@
 name: iOSBase
 
 options:
-  bundleIdPrefix: com.colinshevlin
+  bundleIdPrefix: studio.jellyontoast
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: en
@@ -26,7 +26,7 @@ targets:
       - path: Sources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.colinshevlin.iOSBase
+        PRODUCT_BUNDLE_IDENTIFIER: studio.jellyontoast.iOSBase
         PRODUCT_NAME: iOSBase
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -53,7 +53,7 @@ targets:
       - target: iOSBase
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.colinshevlin.iOSBaseTests
+        PRODUCT_BUNDLE_IDENTIFIER: studio.jellyontoast.iOSBaseTests
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:
