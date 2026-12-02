@@ -15,7 +15,8 @@ architecture, and one working feature are already in place.
 | Persistence | SwiftData |
 | Networking | `URLSession` + async/await (no dependencies) |
 | Testing | [Swift Testing](https://developer.apple.com/documentation/testing) |
-| Linting | [SwiftLint](https://github.com/realm/SwiftLint) |
+| Linting | [SwiftLint](https://github.com/realm/SwiftLint), run by its pinned SwiftPM build-tool plugin ([SwiftLintPlugins](https://github.com/SimplyDanny/SwiftLintPlugins)) |
+| CI | GitHub Actions (`.github/workflows/ci.yml`): generate, build, test on a simulator |
 | Dependency injection | init injection into ViewModels + `@Environment` for services |
 
 The `.xcodeproj` is **generated** and git-ignored; `project.yml` is the source of truth.
@@ -24,8 +25,15 @@ This keeps history clean and avoids merge conflicts.
 ## Prerequisites
 
 ```sh
-brew install xcodegen swiftlint
+brew install xcodegen
 ```
+
+SwiftLint doesn't need installing. It comes in as a Swift package pinned to one commit in
+`project.yml` and runs as a build-tool plugin inside Xcode's build sandbox
+(`ENABLE_USER_SCRIPT_SANDBOXING` is on). The first time you build, Xcode asks you to
+**Trust & Enable** the `SwiftLintBuildToolPlugin`. Command-line builds need
+`-skipPackagePluginValidation` (CI passes it). To upgrade SwiftLint, change the `revision`
+(and its version comment) under `packages:` in `project.yml`.
 
 ## Quick start
 
@@ -41,8 +49,11 @@ shows loading / error / loaded states. Run the tests with ⌘U.
 ## Project structure
 
 ```
-project.yml                 # XcodeGen spec (targets, configs, settings)
+project.yml                 # XcodeGen spec (targets, configs, settings, packages)
 .swiftlint.yml              # Lint rules
+.github/
+  workflows/ci.yml          # build + test on every PR and push to main
+  dependabot.yml            # weekly updates for the pinned GitHub Actions
 Sources/
   App/
     iOSBaseApp.swift        # @main — builds ModelContainer + AppEnvironment, injects both
@@ -81,12 +92,24 @@ Tests/
 No changes to `project.yml` are needed for new files — sources are globbed from `Sources/`.
 Just re-run `xcodegen generate` if you add files while Xcode is closed.
 
+## Secrets and signing
+
+Nothing secret belongs in this repo, which is public. `.gitignore` already excludes the
+files that tend to show up once an app ships: APNs and App Store Connect keys (`*.p8`),
+certificates (`*.p12`, `*.cer`), provisioning profiles, `.env*` files, Sentry CLI config
+(`sentry.properties`, `.sentryclirc`) and `Secrets.xcconfig` / `*.secrets.xcconfig`.
+For CI, store signing certificates, the App Store Connect API key and the Sentry auth
+token as GitHub Actions secrets.
+
+The CI workflow runs with a read-only `GITHUB_TOKEN` and pins every third-party action to
+a full commit SHA. Keep both when you add jobs. Dependabot proposes the SHA bumps.
+
 ## Renaming for a new project
 
 1. In `project.yml`, change `name`, the two `PRODUCT_BUNDLE_IDENTIFIER` values, and
    `PRODUCT_NAME`.
 2. Rename the `@main` struct in `iOSBaseApp.swift` (and update the `type_name.excluded`
    entry in `.swiftlint.yml`).
-3. Update the `iOSBase.xcodeproj/` entry in `.gitignore` and `@testable import iOSBase`
-   in the test files.
+3. Update the `iOSBase.xcodeproj/` entry in `.gitignore`, `@testable import iOSBase`
+   in the test files, and the project and scheme names in `.github/workflows/ci.yml`.
 4. Run `xcodegen generate`.

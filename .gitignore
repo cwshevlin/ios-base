@@ -24,3 +24,24 @@ xcuserdata/
 fastlane/report.xml
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Secrets and signing material. Never commit these; keep them in a password manager
+# and in GitHub Actions secrets.
+# APNs auth keys and App Store Connect API keys (AuthKey_XXXXXXXXXX.p8)
+*.p8
+# Exported certificates and private keys
+*.p12
+*.cer
+# Provisioning profiles
+*.mobileprovision
+*.provisionprofile
+# Local environment files (a checked-in .env.example is fine)
+.env*
+!.env.example
+# Sentry CLI auth (dSYM upload token)
+sentry.properties
+.sentryclirc
+# Build settings that hold secrets: put them in Secrets.xcconfig (or *.secrets.xcconfig)
+# and #include it from a committed .xcconfig
+Secrets.xcconfig
+*.secrets.xcconfig
