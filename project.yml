@@ -12,7 +12,18 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
-    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # Keep Xcode's build sandbox on: build phases may read and write only the files
+    # they declare. Linting runs as a sandboxed SwiftPM build-tool plugin (below)
+    # instead of a shell script that trusts whatever `swiftlint` is first on PATH.
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+packages:
+  # SwiftLint as a prebuilt binary, verified by the checksum in the package manifest.
+  # Pinned to an exact commit (tag 0.65.1). To upgrade, take the commit of a newer
+  # tag from https://github.com/SimplyDanny/SwiftLintPlugins/tags and replace both.
+  SwiftLintPlugins:
+    url: https://github.com/SimplyDanny/SwiftLintPlugins
+    revision: ef7d692fc6706e8f5628e26bcafaefa445c58a97 # 0.65.1
 
 configs:
   Debug: debug
@@ -34,15 +45,9 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_EMIT_LOC_STRINGS: YES
-    postCompileScripts:
-      - name: SwiftLint
-        basedOnDependencyAnalysis: false
-        script: |
-          if which swiftlint >/dev/null; then
-            swiftlint
-          else
-            echo "warning: SwiftLint not installed — run 'brew install swiftlint' to enable linting."
-          fi
+    buildToolPlugins:
+      - plugin: SwiftLintBuildToolPlugin
+        package: SwiftLintPlugins
 
   iOSBaseTests:
     type: bundle.unit-test
@@ -55,6 +60,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: studio.jellyontoast.iOSBaseTests
         GENERATE_INFOPLIST_FILE: YES
+    buildToolPlugins:
+      - plugin: SwiftLintBuildToolPlugin
+        package: SwiftLintPlugins
 
 schemes:
   iOSBase:

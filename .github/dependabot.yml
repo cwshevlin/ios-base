@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Bumps the commit SHAs that the workflows pin actions to.
+  # Swift packages are declared in project.yml, which Dependabot can't read, so
+  # bump the SwiftLintPlugins revision there by hand.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
